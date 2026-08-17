@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc Nghiệm An Ninh Quốc Gia</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f172a,#1e3a8a,#2563eb);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.quiz-container{
+    width:100%;
+    max-width:900px;
+    background:white;
+    border-radius:25px;
+    padding:35px;
+    box-shadow:0 15px 40px rgba(0,0,0,.3);
+    animation:fadeIn .8s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(30px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.header{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.header h1{
+    color:#1e3a8a;
+    font-size:32px;
+}
+
+.header p{
+    color:#666;
+    margin-top:8px;
+}
+
+.progress-container{
+    width:100%;
+    height:12px;
+    background:#e5e7eb;
+    border-radius:50px;
+    overflow:hidden;
+    margin-bottom:25px;
+}
+
+.progress{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#2563eb,#06b6d4);
+    transition:.5s;
+}
+
+.question-number{
+    color:#2563eb;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.question{
+    font-size:22px;
+    font-weight:600;
+    color:#111827;
+    margin-bottom:25px;
+}
+
+.answers{
+    display:grid;
+    gap:15px;
+}
+
+.answer-btn{
+    border:none;
+    padding:18px;
+    text-align:left;
+    border-radius:15px;
+    cursor:pointer;
+    background:#f3f4f6;
+    transition:.3s;
+    font-size:16px;
+}
+
+.answer-btn:hover{
+    background:#dbeafe;
+    transform:translateX(5px);
+}
+
+.answer-btn.correct{
+    background:#22c55e;
+    color:white;
+}
+
+.answer-btn.wrong{
+    background:#ef4444;
+    color:white;
+}
+
+.controls{
+    display:flex;
+    justify-content:space-between;
+    margin-top:25px;
+}
+
+.btn{
+    border:none;
+    padding:12px 25px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:16px;
+    color:white;
+    transition:.3s;
+}
+
+.next-btn{
+    background:#2563eb;
+}
+
+.next-btn:hover{
+    background:#1d4ed8;
+}
+
+.result{
+    display:none;
+    text-align:center;
+    animation:fadeIn .6s ease;
+}
+
+.result h2{
+    color:#1e3a8a;
+    margin-bottom:15px;
+}
+
+.score{
+    font-size:50px;
+    font-weight:bold;
+    color:#2563eb;
+    margin:20px 0;
+}
+
+.restart{
+    background:#16a34a;
+}
+
+.restart:hover{
+    background:#15803d;
+}
+
+.icon{
+    color:#2563eb;
+    margin-right:10px;
+}
+
+.footer{
+    margin-top:20px;
+    text-align:center;
+    color:#666;
+}
+
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+
+<div id="quizBox">
+
+<div class="header">
+<h1><i class="fa-solid fa-shield-halved"></i> Trắc Nghiệm An Ninh Quốc Gia</h1>
+<p>Hệ thống câu hỏi phục vụ thuyết trình</p>
+</div>
+
+<div class="progress-container">
+<div class="progress" id="progress"></div>
+</div>
+
+<div class="question-number" id="questionNumber"></div>
+
+<div class="question" id="question"></div>
+
+<div class="answers" id="answers"></div>
+
+<div class="controls">
+<button class="btn next-btn" id="nextBtn">
+<i class="fa-solid fa-arrow-right"></i>
+Câu tiếp theo
+</button>
+</div>
+
+</div>
+
+<div class="result" id="resultBox">
+
+<h2>
+<i class="fa-solid fa-award"></i>
+Kết Quả
+</h2>
+
+<div class="score" id="score"></div>
+
+<p id="message"></p>
+
+<br>
+
+<button class="btn restart" onclick="restartQuiz()">
+<i class="fa-solid fa-rotate-right"></i>
+Làm Lại Bài
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const quizData = [
+
+{
+question:"Thế trận an ninh nhân dân là gì?",
+answers:[
+"A. Sức mạnh của lực lượng Công an nhân dân",
+"B. Việc tổ chức, bố trí lực lượng và các nguồn lực cần thiết để chủ động bảo vệ an ninh quốc gia",
+"C. Hoạt động đối ngoại của Nhà nước",
+"D. Hoạt động quân sự thời chiến"
+],
+correct:1
+},
+
+{
+question:"Nguyên tắc nào mang tính chiến lược trong bảo vệ an ninh quốc gia?",
+answers:[
+"A. Chỉ tập trung phát triển kinh tế",
+"B. Kết hợp chặt chẽ bảo vệ an ninh quốc gia với phát triển kinh tế, văn hóa, xã hội",
+"C. Chỉ dựa vào lực lượng Công an",
+"D. Tăng cường hợp tác quốc tế"
+],
+correct:1
+},
+
+{
+question:"Đâu không phải là nhiệm vụ bảo vệ an ninh quốc gia?",
+answers:[
+"A. Giữ gìn bí mật nhà nước",
+"B. Bảo vệ độc lập, chủ quyền lãnh thổ",
+"C. Tổ chức hoạt động du lịch quốc tế",
+"D. Bảo vệ an ninh kinh tế, quốc phòng, đối ngoại"
+],
+correct:2
+},
+
+{
+question:"Lực lượng nào chịu trách nhiệm bảo vệ chủ quyền và an ninh tại khu vực biên giới trên đất liền?",
+answers:[
+"A. Công an nhân dân",
+"B. Cảnh sát biển",
+"C. Quân đội nhân dân",
+"D. Bộ đội Biên phòng"
+],
+correct:3
+},
+
+{
+question:"Nội dung nào thuộc bảo vệ an ninh văn hóa – tư tưởng?",
+answers:[
+"A. Đấu tranh với các trào lưu tư tưởng phản động, văn hóa độc hại",
+"B. Quản lý giao thông đường bộ",
+"C. Bảo vệ nguồn nước",
+"D. Chống buôn lậu"
+],
+correct:0
+},
+
+{
+question:"Mục tiêu của bảo vệ an ninh thông tin là gì?",
+answers:[
+"A. Tăng tốc độ internet quốc gia",
+"B. Bảo đảm thông tin an toàn, nhanh chóng, chính xác và bí mật",
+"C. Tăng số lượng người dùng mạng xã hội",
+"D. Phát triển thương mại điện tử"
+],
+correct:1
+},
+
+{
+question:"Theo quan điểm của Đảng, yếu tố nào quyết định thắng lợi trong sự nghiệp bảo vệ an ninh quốc gia?",
+answers:[
+"A. Sự hỗ trợ quốc tế",
+"B. Tiềm lực kinh tế",
+"C. Sự lãnh đạo tuyệt đối, trực tiếp của Đảng",
+"D. Khoa học công nghệ"
+],
+correct:2
+},
+
+{
+question:"Đâu là nội dung của bảo vệ an ninh kinh tế?",
+answers:[
+"A. Bảo vệ nền kinh tế phát triển đúng định hướng, độc lập tự chủ",
+"B. Tổ chức các hoạt động văn hóa",
+"C. Bảo vệ môi trường sinh thái",
+"D. Quản lý giao thông"
+],
+correct:0
+},
+
+{
+question:"An ninh quốc gia và trật tự, an toàn xã hội có mối quan hệ như thế nào?",
+answers:[
+"A. Hoàn toàn độc lập",
+"B. Đối lập nhau",
+"C. Gắn bó mật thiết và tác động tương hỗ lẫn nhau",
+"D. Không liên quan"
+],
+correct:2
+},
+
+{
+question:"An ninh phi truyền thống KHÔNG bao gồm nội dung nào dưới đây?",
+answers:[
+"A. Biến đổi khí hậu",
+"B. Dịch bệnh",
+"C. Tội phạm xuyên quốc gia",
+"D. Tranh chấp điểm thi đại học"
+],
+correct:3
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selected = false;
+
+const question = document.getElementById("question");
+const answers = document.getElementById("answers");
+const questionNumber = document.getElementById("questionNumber");
+const progress = document.getElementById("progress");
+
+function loadQuestion(){
+
+selected=false;
+
+let q = quizData[currentQuestion];
+
+questionNumber.innerHTML =
+`Câu ${currentQuestion+1} / ${quizData.length}`;
+
+question.innerHTML = q.question;
+
+answers.innerHTML="";
+
+q.answers.forEach((ans,index)=>{
+
+const btn=document.createElement("button");
+
+btn.classList.add("answer-btn");
+
+btn.innerHTML=ans;
+
+btn.onclick=()=>selectAnswer(btn,index);
+
+answers.appendChild(btn);
+
+});
+
+progress.style.width=
+((currentQuestion)/quizData.length)*100+"%";
+}
+
+function selectAnswer(button,index){
+
+if(selected) return;
+
+selected=true;
+
+const correctIndex=
+quizData[currentQuestion].correct;
+
+const buttons=
+document.querySelectorAll(".answer-btn");
+
+buttons.forEach(btn=>btn.disabled=true);
+
+if(index===correctIndex){
+
+button.classList.add("correct");
+score++;
+
+}else{
+
+button.classList.add("wrong");
+buttons[correctIndex].classList.add("correct");
+
+}
+
+}
+
+document.getElementById("nextBtn")
+.addEventListener("click",()=>{
+
+if(!selected){
+alert("Vui lòng chọn đáp án!");
+return;
+}
+
+currentQuestion++;
+
+if(currentQuestion<quizData.length){
+
+loadQuestion();
+
+}else{
+
+showResult();
+
+}
+
+});
+
+function showResult(){
+
+document.getElementById("quizBox").style.display="none";
+
+document.getElementById("resultBox").style.display="block";
+
+document.getElementById("score").innerHTML=
+`${score}/${quizData.length}`;
+
+let message="";
+
+if(score===10)
+message="Xuất sắc! Bạn nắm rất vững kiến thức.";
+else if(score>=8)
+message="Rất tốt! Kiến thức khá chắc chắn.";
+else if(score>=5)
+message="Khá ổn! Hãy ôn tập thêm.";
+else
+message="Cần xem lại bài học nhé.";
+
+document.getElementById("message").innerHTML=
+message;
+
+progress.style.width="100%";
+}
+
+function restartQuiz(){
+
+currentQuestion=0;
+score=0;
+
+document.getElementById("quizBox").style.display="block";
+document.getElementById("resultBox").style.display="none";
+
+loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
